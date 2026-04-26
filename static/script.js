@@ -1,6 +1,6 @@
-// Hacker Terminal JavaScript - Terminal interactions and animations
+// Matrix Hacker Experience - Interactive terminal simulation game
 
-class HackerTerminal {
+class MatrixHackerGame {
     constructor() {
         this.terminalInput = document.getElementById('terminalInput');
         this.terminalOutput = document.getElementById('terminalOutput');
@@ -9,10 +9,14 @@ class HackerTerminal {
         this.loadingOverlay = document.getElementById('loadingOverlay');
         this.loadingProgress = document.getElementById('loadingProgress');
         this.currentTimeElement = document.getElementById('currentTime');
+        this.matrixRain = document.getElementById('matrixRain');
         
         this.commandHistory = [];
         this.historyIndex = -1;
         this.isProcessing = false;
+        this.connectedSystem = null;
+        this.gameStarted = false;
+        this.systemsCompromised = [];
         
         this.init();
     }
@@ -29,7 +33,7 @@ class HackerTerminal {
         this.updateTime();
         setInterval(() => this.updateTime(), 1000);
         
-        // Add some ambient effects
+        // Add ambient effects
         this.addAmbientEffects();
     }
     
@@ -103,10 +107,16 @@ class HackerTerminal {
             // Handle response
             if (data.response.type === 'clear') {
                 this.clearTerminal();
-            } else if (data.response.type === 'animation') {
-                await this.playAnimation(data.response);
+            } else if (data.response.type === 'connection') {
+                await this.handleConnection(data.response);
+            } else if (data.response.type === 'decrypt') {
+                await this.playDecryptAnimation(data.response);
+            } else if (data.response.type === 'hack') {
+                await this.playHackAnimation(data.response);
+            } else if (data.response.type === 'matrix') {
+                await this.activateMatrixEffect(data.response);
             } else {
-                this.displayOutput(data.response);
+                await this.typeText(data.response);
             }
             
         } catch (error) {
@@ -121,7 +131,7 @@ class HackerTerminal {
         const commandLine = document.createElement('div');
         commandLine.className = 'command-line';
         commandLine.innerHTML = `
-            <span class="command-prompt">cyber_ninja@hacker-terminal:~$</span>
+            <span class="command-prompt">hacker@matrix:~$</span>
             <span class="command-text">${this.escapeHtml(command)}</span>
         `;
         this.terminalOutput.appendChild(commandLine);
@@ -136,50 +146,110 @@ class HackerTerminal {
             // ASCII art - preserve formatting
             outputDiv.innerHTML = `<pre class="ascii-art">${this.escapeHtml(output)}</pre>`;
         } else {
-            // Regular text - preserve line breaks
-            outputDiv.textContent = output;
+            // Regular text - preserve line breaks by using innerHTML with <br>
+            outputDiv.innerHTML = this.escapeHtml(output).replace(/\n/g, '<br>');
         }
         
         this.terminalOutput.appendChild(outputDiv);
         this.scrollToBottom();
         
-        // Add glow effect for special commands
-        if (output.includes('✓') || output.includes('SUCCESS')) {
-            outputDiv.classList.add('glow-effect');
+        // Add glow effect for success messages
+        if (output.includes('✓') || output.includes('ACCESS GRANTED')) {
+            outputDiv.classList.add('success-output');
         }
     }
     
-    async playAnimation(animationData) {
-        const frames = animationData.frames;
+    async handleConnection(connectionData) {
+        this.connectedSystem = connectionData.system;
+        await this.typeText(connectionData.message);
+    }
+    
+    async playDecryptAnimation(decryptData) {
+        const steps = decryptData.steps;
         
-        for (let i = 0; i < frames.length; i++) {
-            const frame = frames[i];
+        for (let i = 0; i < steps.length; i++) {
+            const step = steps[i];
             
-            // Show loading overlay for progress bars
-            if (frame.includes('[') && frame.includes(']')) {
-                this.showLoading();
-                await this.animateProgress(frame);
-                this.hideLoading();
+            if (step.includes('[') && step.includes(']')) {
+                // Progress bar step
+                await this.animateProgress(step);
             } else {
-                // Typing effect for regular frames
-                await this.typeText(frame);
+                // Regular typing step
+                await this.typeText(step);
             }
             
-            // Small delay between frames
-            await this.sleep(500);
+            // Delay between steps
+            await this.sleep(800);
         }
     }
     
-    async typeText(text) {
-        const outputDiv = document.createElement('div');
-        outputDiv.className = 'command-output typing-effect';
-        this.terminalOutput.appendChild(outputDiv);
+    async playHackAnimation(hackData) {
+        const steps = hackData.steps;
         
-        for (let i = 0; i < text.length; i++) {
-            outputDiv.textContent += text[i];
-            this.scrollToBottom();
-            await this.sleep(30);
+        for (let i = 0; i < steps.length; i++) {
+            const step = steps[i];
+            
+            if (step.includes('[') && step.includes(']')) {
+                // Progress bar step
+                await this.animateProgress(step);
+            } else {
+                // Regular typing step with emoji
+                await this.typeText(step);
+            }
+            
+            // Variable delay based on step content
+            let delay = 600;
+            if (step.includes('ACCESS GRANTED')) {
+                delay = 1000;
+            } else if (step.includes('🔑') || step.includes('📡')) {
+                delay = 800;
+            }
+            
+            await this.sleep(delay);
         }
+        
+        // Mark system as compromised
+        if (this.connectedSystem && !this.systemsCompromised.includes(this.connectedSystem.name)) {
+            this.systemsCompromised.push(this.connectedSystem.name);
+        }
+    }
+    
+    async activateMatrixEffect(matrixData) {
+        await this.typeText(matrixData.message);
+        this.startMatrixRain();
+        
+        // Keep matrix effect for 10 seconds
+        setTimeout(() => {
+            this.stopMatrixRain();
+        }, 10000);
+    }
+    
+    startMatrixRain() {
+        this.matrixRain.style.display = 'block';
+        this.matrixRain.innerHTML = '';
+        
+        // Create matrix columns
+        for (let i = 0; i < 50; i++) {
+            const column = document.createElement('div');
+            column.className = 'matrix-column';
+            column.style.left = `${Math.random() * 100}%`;
+            column.style.animationDuration = `${Math.random() * 5 + 5}s`;
+            column.style.animationDelay = `${Math.random() * 5}s`;
+            
+            // Generate random characters
+            let text = '';
+            for (let j = 0; j < 20; j++) {
+                text += String.fromCharCode(33 + Math.floor(Math.random() * 94));
+            }
+            column.textContent = text;
+            
+            this.matrixRain.appendChild(column);
+        }
+    }
+    
+    stopMatrixRain() {
+        this.matrixRain.style.display = 'none';
+        this.matrixRain.innerHTML = '';
     }
     
     async animateProgress(text) {
@@ -215,13 +285,25 @@ class HackerTerminal {
         this.scrollToBottom();
     }
     
-    showLoading() {
-        this.loadingOverlay.style.display = 'flex';
-        this.loadingProgress.style.width = '0%';
-    }
-    
-    hideLoading() {
-        this.loadingOverlay.style.display = 'none';
+    async typeText(text) {
+        const outputDiv = document.createElement('div');
+        outputDiv.className = 'command-output typing-effect';
+        this.terminalOutput.appendChild(outputDiv);
+        
+        // Build HTML content with proper line breaks
+        let htmlContent = '';
+        for (let i = 0; i < text.length; i++) {
+            const char = text[i];
+            if (char === '\n') {
+                htmlContent += '<br>';
+            } else {
+                htmlContent += this.escapeHtml(char);
+            }
+        }
+        
+        outputDiv.innerHTML = htmlContent;
+        this.scrollToBottom();
+        await this.sleep(30);
     }
     
     clearTerminal() {
@@ -247,7 +329,7 @@ class HackerTerminal {
     
     autoComplete() {
         const input = this.terminalInput.value.toLowerCase();
-        const commands = ['help', 'about', 'projects', 'whoami', 'clear', 'hack', 'sudo', 'matrix', 'exit'];
+        const commands = ['start', 'help', 'scan', 'connect', 'decrypt', 'hack', 'matrix', 'clear', 'status'];
         
         const matches = commands.filter(cmd => cmd.startsWith(input));
         
@@ -276,17 +358,17 @@ class HackerTerminal {
     }
     
     addAmbientEffects() {
-        // Add subtle random flicker to the terminal
+        // Add subtle random flicker
         setInterval(() => {
             if (Math.random() > 0.95) {
-                this.terminalScreen.style.opacity = '0.95';
+                this.terminalScreen.style.opacity = '0.98';
                 setTimeout(() => {
                     this.terminalScreen.style.opacity = '1';
                 }, 50);
             }
         }, 3000);
         
-        // Add random "glitch" effect
+        // Add random glitch effect
         setInterval(() => {
             if (Math.random() > 0.98) {
                 this.addGlitchEffect();
@@ -337,9 +419,9 @@ class HackerTerminal {
     }
 }
 
-// Initialize terminal when DOM is loaded
+// Initialize game when DOM is loaded
 document.addEventListener('DOMContentLoaded', () => {
-    new HackerTerminal();
+    new MatrixHackerGame();
 });
 
 // Add keyboard shortcut for fullscreen

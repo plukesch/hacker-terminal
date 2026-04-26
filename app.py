@@ -1,169 +1,163 @@
 #!/usr/bin/env python3
 """
-Hacker Terminal - A visually impressive web-based terminal application
-Backend: Flask application with command handlers
+Matrix Hacker Experience - Interactive terminal simulation game
+Backend: Flask application serving game interface
 """
 
 from flask import Flask, render_template, request, jsonify
 import random
-import time
+import os
+import logging
+
+# Configure logging to reduce verbosity
+log = logging.getLogger('werkzeug')
+log.setLevel(logging.ERROR)
 
 app = Flask(__name__)
 
-class TerminalCommands:
-    """Handles all terminal commands and responses"""
+class MatrixHackerGame:
+    """Handles Matrix Hacker Experience game logic"""
     
     def __init__(self):
-        self.command_history = []
+        self.systems = [
+            {"name": "Node_17", "security": "low", "data": "access_logs"},
+            {"name": "Core-X", "security": "high", "data": "admin_credentials"},
+            {"name": "Server_42", "security": "medium", "data": "user_database"},
+            {"name": "Mainframe", "security": "high", "data": "classified_files"},
+            {"name": "Gateway", "security": "low", "data": "network_map"}
+        ]
         
     def help_command(self):
         """Returns list of available commands"""
         commands = [
-            "help     - Show this help message",
-            "about    - Learn about the developer",
-            "projects - View project portfolio", 
-            "whoami   - Display developer persona",
+            "start    - Begin hacking session",
+            "help     - Show this help message", 
+            "scan     - Discover available systems",
+            "connect  - Connect to a system (usage: connect [system_name])",
+            "decrypt  - Decrypt data from connected system",
+            "hack     - Execute hack sequence on connected system",
+            "matrix   - Activate Matrix visual effect",
             "clear    - Clear terminal screen",
-            "hack     - Initiate hacking sequence",
-            "sudo     - Access admin privileges (hidden)",
-            "matrix   - Enter the Matrix (hidden)",
-            "exit     - Close terminal"
+            "status   - Show current session status"
         ]
         return "\n".join(commands)
     
-    def about_command(self):
-        """Returns about information"""
+    def start_command(self):
+        """Initialize hacking session"""
         return """
 ╔══════════════════════════════════════════════════════════════╗
-║                    ABOUT THE DEVELOPER                      ║
+║                 MATRIX HACKER EXPERIENCE v1.0                  ║
 ╚══════════════════════════════════════════════════════════════╝
 
-Full-stack developer passionate about cybersecurity,
-ethical hacking, and creating innovative web applications.
+Initializing neural interface...
+Connection established to Matrix network.
+Security protocols: ACTIVE
+Anonymous mode: ENABLED
 
-Specializing in:
-• Python & JavaScript development
-• Cybersecurity research
-• UI/UX design with a hacker aesthetic
-• Building tools that make technology accessible
+Type 'scan' to discover available targets.
+Remember: The Matrix has you...
 
-Currently working on cutting-edge projects that bridge
-the gap between functionality and visual excellence.
-
-Contact: [placeholder@example.com]
-GitHub: [github.com/username]
+Welcome, Hacker.
         """
     
-    def projects_command(self):
-        """Returns list of fake projects"""
-        return """
-╔══════════════════════════════════════════════════════════════╗
-║                      PROJECT PORTFOLIO                       ║
-╚══════════════════════════════════════════════════════════════╝
-
-🔒 CRYPTO-VAULT
-   Type: Security Application
-   Status: Completed
-   Description: End-to-end encrypted file storage system
-   Tech: Python, AES-256, Flask
-
-🌐 NEURAL-NETWORK-VISUALIZER  
-   Type: Machine Learning Tool
-   Status: In Development
-   Description: Interactive neural network architecture designer
-   Tech: React, TensorFlow.js, D3.js
-
-🚀 QUANTUM-COMPUTE-SIMULATOR
-   Type: Scientific Computing
-   Status: Research Phase
-   Description: Quantum circuit simulation and visualization
-   Tech: Python, Qiskit, WebGL
-
-💾 DATA-RECOVERY-SUITE
-   Type: System Utility
-   Status: Beta Testing
-   Description: Advanced data recovery and forensic analysis tool
-   Tech: C++, Python, Hex Analysis
-        """
+    def scan_command(self):
+        """Scan for available systems"""
+        scan_output = "Scanning network topology...\n\n"
+        scan_output += "DISCOVERED SYSTEMS:\n"
+        scan_output += "─" * 50 + "\n"
+        
+        for i, system in enumerate(self.systems, 1):
+            security_bar = "█" * (len(system["security"]) * 2) + "░" * (6 - len(system["security"]) * 2)
+            scan_output += f"{i}. {system['name']:<12} | Security: {security_bar} {system['security'].upper()}\n"
+            scan_output += f"   Data: {system['data']}\n\n"
+        
+        scan_output += "Scan complete. Use 'connect [system_name]' to target."
+        return scan_output
     
-    def whoami_command(self):
-        """Returns cool developer description"""
-        return """
-╔══════════════════════════════════════════════════════════════╗
-║                        DEVELOPER ID                           ║
-╚══════════════════════════════════════════════════════════════╝
-
-Username: cyber_ninja
-Role: Full-Stack Developer & Security Researcher
-Level: Elite Coder
-Specialization: Web Security & Penetration Testing
-
-Skills:
-████████████████████████████████████████  Python
-███████████████████████████████████      JavaScript  
-████████████████████████████████████      Cybersecurity
-███████████████████████                  Machine Learning
-████████████████████████████████████      UI/UX Design
-
-Motto: "Code is poetry, security is art"
-Status: Currently building the future, one line at a time
-        """
-    
-    def hack_command(self):
-        """Returns hacking animation data"""
+    def connect_command(self, system_name):
+        """Connect to a specific system"""
+        if not system_name:
+            return "Usage: connect [system_name]"
+        
+        system = next((s for s in self.systems if s["name"].lower() == system_name.lower()), None)
+        
+        if not system:
+            return f"System '{system_name}' not found. Use 'scan' to discover targets."
+        
         return {
-            "type": "animation",
-            "frames": [
-                "Initializing hacking sequence...",
-                "Bypassing firewall... [████████░░] 80%",
-                "Accessing mainframe... [██████████] 100%",
-                "Extracting data packets...",
-                "Decrypting secure files...",
-                "Installing backdoor...",
-                "Covering digital tracks...",
-                "✓ Hack complete! System compromised."
+            "type": "connection",
+            "system": system,
+            "message": f"Establishing connection to {system['name']}...\n"
+                     f"Security level: {system['security'].upper()}\n"
+                     f"Target data: {system['data']}\n\n"
+                     f"Connection established. Ready for hacking operations."
+        }
+    
+    def decrypt_command(self):
+        """Simulate data decryption"""
+        return {
+            "type": "decrypt",
+            "steps": [
+                "Initializing decryption algorithm...",
+                "Analyzing encryption patterns...",
+                "Brute-forcing access keys...",
+                "Bypassing security layers...",
+                "Extracting decrypted data...",
+                "✓ Decryption complete!"
             ]
         }
     
-    def sudo_command(self):
-        """Hidden sudo command"""
-        return """
-╔══════════════════════════════════════════════════════════════╗
-║                    ADMIN ACCESS GRANTED                      ║
-╚══════════════════════════════════════════════════════════════╝
-
-[sudo] password for cyber_ninja: ********
-Authentication successful.
-
-Root privileges activated. You now have access to:
-• System configuration files
-• Network protocols
-• Security protocols
-• Advanced hacking tools
-
-WARNING: With great power comes great responsibility.
-        """
+    def hack_command(self):
+        """Execute advanced hack sequence"""
+        return {
+            "type": "hack",
+            "steps": [
+                "🔍 Scanning system vulnerabilities...",
+                "🛡️ Bypassing firewall defenses...",
+                "💉 Injecting payload...",
+                "🔓 Escalating privileges...",
+                "🔑 Cracking administrator access...",
+                "📡 Establishing backdoor...",
+                "🕵️ Covering digital tracks...",
+                "✅ ACCESS GRANTED - System compromised!"
+            ]
+        }
     
     def matrix_command(self):
-        """Hidden matrix command"""
+        """Trigger Matrix visual effect"""
+        return {
+            "type": "matrix",
+            "message": "Entering the Matrix..."
+        }
+    
+    def status_command(self):
+        """Show current session status"""
         return """
 ╔══════════════════════════════════════════════════════════════╗
-║                      WELCOME TO MATRIX                         ║
+║                      SESSION STATUS                              ║
 ╚══════════════════════════════════════════════════════════════╝
 
-Wake up, Neo...
-The Matrix has you...
-Follow the white rabbit.
+Connection Status: ACTIVE
+Security Level: MAXIMUM
+Anonymity: 100%
+Trace Protection: ENABLED
 
-Knock, knock, Neo.
+Current Session: HACKING_MODE
+Targets Available: 5 systems
+Systems Compromised: 0
+
+Matrix Interface: STABLE
+Neural Link: CONNECTED
+
+Stay alert. The system is watching.
         """
     
-    def exit_command(self):
-        """Exit command"""
-        return "Terminating session... Goodbye, hacker! 👋"
+    def clear_command(self):
+        """Clear terminal"""
+        return {"type": "clear"}
 
-# Initialize command handler
-terminal = TerminalCommands()
+# Initialize game
+game = MatrixHackerGame()
 
 @app.route('/')
 def index():
@@ -174,39 +168,45 @@ def index():
 def execute_command():
     """Execute terminal commands and return responses"""
     data = request.get_json()
-    command = data.get('command', '').strip().lower()
+    command = data.get('command', '').strip()
     
-    # Add command to history
-    terminal.command_history.append(command)
+    if not command:
+        return jsonify({'response': ''})
     
-    # Process command
-    if command == 'help':
-        response = terminal.help_command()
-    elif command == 'about':
-        response = terminal.about_command()
-    elif command == 'projects':
-        response = terminal.projects_command()
-    elif command == 'whoami':
-        response = terminal.whoami_command()
-    elif command == 'clear':
-        response = {'type': 'clear'}
-    elif command == 'hack':
-        response = terminal.hack_command()
-    elif command == 'sudo':
-        response = terminal.sudo_command()
-    elif command == 'matrix':
-        response = terminal.matrix_command()
-    elif command == 'exit':
-        response = terminal.exit_command()
-    elif command == '':
-        response = ''
+    # Parse command and arguments
+    parts = command.split()
+    cmd = parts[0].lower()
+    args = parts[1:] if len(parts) > 1 else []
+    
+    # Process commands
+    if cmd == 'help':
+        response = game.help_command()
+    elif cmd == 'start':
+        response = game.start_command()
+    elif cmd == 'scan':
+        response = game.scan_command()
+    elif cmd == 'connect':
+        response = game.connect_command(' '.join(args))
+    elif cmd == 'decrypt':
+        response = game.decrypt_command()
+    elif cmd == 'hack':
+        response = game.hack_command()
+    elif cmd == 'matrix':
+        response = game.matrix_command()
+    elif cmd == 'status':
+        response = game.status_command()
+    elif cmd == 'clear':
+        response = game.clear_command()
     else:
-        response = f"Command not found: '{command}'. Type 'help' for available commands."
+        response = f"Unknown command: '{cmd}'. Type 'help' for available commands."
     
     return jsonify({'response': response})
 
 if __name__ == '__main__':
-    print("🚀 Starting Hacker Terminal...")
-    print("📍 Access at: http://localhost:5000")
-    print("💻 Press Ctrl+C to stop the server")
-    app.run(debug=True, host='0.0.0.0', port=5000)
+    # Check environment for debug mode
+    debug_mode = os.environ.get('FLASK_ENV') == 'development'
+    
+    print("Server running on http://localhost:5000")
+    print("Press Ctrl+C to stop the server")
+    
+    app.run(debug=debug_mode, host='0.0.0.0', port=5000)

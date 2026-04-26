@@ -1,4 +1,4 @@
-/* Hacker Terminal CSS - Visually impressive terminal styling */
+/* Matrix Hacker Experience CSS - Immersive terminal styling */
 
 /* Reset and base styles */
 * {
@@ -38,6 +38,12 @@ body {
     flex-direction: column;
     position: relative;
     overflow: hidden;
+    animation: terminalGlow 3s ease-in-out infinite alternate;
+}
+
+@keyframes terminalGlow {
+    0% { box-shadow: 0 0 50px rgba(0, 255, 0, 0.5), inset 0 0 20px rgba(0, 255, 0, 0.1); }
+    100% { box-shadow: 0 0 60px rgba(0, 255, 0, 0.8), inset 0 0 30px rgba(0, 255, 0, 0.2); }
 }
 
 /* Terminal header */
@@ -60,6 +66,12 @@ body {
     color: #00ff00;
     font-size: 18px;
     text-shadow: 0 0 10px #00ff00;
+    animation: iconPulse 2s infinite;
+}
+
+@keyframes iconPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
 }
 
 .title-text {
@@ -111,6 +123,8 @@ body {
     overflow-y: auto;
     background: #000;
     position: relative;
+    scroll-behavior: smooth;
+    scroll-padding-bottom: 50px;
 }
 
 /* Custom scrollbar */
@@ -139,11 +153,26 @@ body {
     margin-bottom: 20px;
     white-space: pre-wrap;
     line-height: 1.4;
+    animation: fadeIn 1s ease-in;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
 /* Terminal output */
 .terminal-output {
     margin-bottom: 10px;
+}
+
+.command-output {
+    margin: 10px 0 10px 20px;
+    color: #00ff00;
+    text-shadow: 0 0 3px #00ff00;
+    white-space: pre-wrap;
+    line-height: 1.4;
+    animation: fadeIn 0.5s ease-in;
 }
 
 .command-line {
@@ -172,23 +201,6 @@ body {
     white-space: pre-wrap;
     line-height: 1.4;
     animation: fadeIn 0.5s ease-in;
-}
-
-@keyframes fadeIn {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-/* Error output */
-.error-output {
-    color: #ff0000;
-    text-shadow: 0 0 3px #ff0000;
-}
-
-/* Success output */
-.success-output {
-    color: #00ff00;
-    text-shadow: 0 0 5px #00ff00;
 }
 
 /* Input line */
@@ -304,6 +316,38 @@ body {
     box-shadow: 0 0 10px rgba(0, 255, 0, 0.8);
 }
 
+/* Matrix rain effect */
+.matrix-rain {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0.8;
+    z-index: 999;
+    font-family: 'Courier New', monospace;
+    font-size: 14px;
+    color: #00ff00;
+    overflow: hidden;
+}
+
+.matrix-column {
+    position: absolute;
+    top: -100%;
+    font-size: 14px;
+    line-height: 14px;
+    white-space: nowrap;
+    animation: matrixFall linear infinite;
+    text-shadow: 0 0 5px #00ff00;
+}
+
+@keyframes matrixFall {
+    to {
+        transform: translateY(100vh);
+    }
+}
+
 /* Typing animation */
 .typing-effect {
     overflow: hidden;
@@ -316,16 +360,50 @@ body {
     to { width: 100%; }
 }
 
-/* Matrix rain effect (optional enhancement) */
-.matrix-rain {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
+/* Progress bar */
+.progress-bar {
+    display: inline-block;
+    width: 200px;
+    height: 10px;
+    background: #1a1a1a;
+    border: 1px solid #00ff00;
+    border-radius: 5px;
+    overflow: hidden;
+    margin: 0 5px;
+}
+
+.progress-fill {
     height: 100%;
-    pointer-events: none;
-    opacity: 0.1;
-    z-index: -1;
+    background: #00ff00;
+    transition: width 0.3s ease;
+    box-shadow: 0 0 5px rgba(0, 255, 0, 0.8);
+}
+
+/* Glitch effect */
+.glitch-effect {
+    animation: glitch 0.3s ease-in-out;
+}
+
+@keyframes glitch {
+    0% { transform: translateX(0); }
+    20% { transform: translateX(-2px); }
+    40% { transform: translateX(2px); }
+    60% { transform: translateX(-1px); }
+    80% { transform: translateX(1px); }
+    100% { transform: translateX(0); }
+}
+
+/* Enhanced glow effects */
+.success-output {
+    color: #00ff00;
+    text-shadow: 0 0 5px #00ff00;
+    animation: successGlow 1s ease-in-out;
+}
+
+@keyframes successGlow {
+    0% { text-shadow: 0 0 5px #00ff00; }
+    50% { text-shadow: 0 0 10px #00ff00, 0 0 20px #00ff00; }
+    100% { text-shadow: 0 0 5px #00ff00; }
 }
 
 /* Responsive design */
@@ -355,43 +433,13 @@ body {
     }
 }
 
-/* Glow effects for special commands */
-.glow-effect {
-    animation: glow 2s ease-in-out infinite alternate;
+/* Flicker effect for ambient atmosphere */
+.terminal-container {
+    animation: flicker 0.1s infinite;
 }
 
-@keyframes glow {
-    from {
-        text-shadow: 0 0 3px #00ff00, 0 0 5px #00ff00;
-    }
-    to {
-        text-shadow: 0 0 5px #00ff00, 0 0 10px #00ff00, 0 0 15px #00ff00;
-    }
-}
-
-/* Special formatting for command outputs */
-.ascii-art {
-    color: #00ff00;
-    text-shadow: 0 0 2px #00ff00;
-    font-family: 'Courier New', monospace;
-    white-space: pre;
-    line-height: 1.2;
-}
-
-.progress-bar {
-    display: inline-block;
-    width: 200px;
-    height: 10px;
-    background: #1a1a1a;
-    border: 1px solid #00ff00;
-    border-radius: 5px;
-    overflow: hidden;
-    margin: 0 5px;
-}
-
-.progress-fill {
-    height: 100%;
-    background: #00ff00;
-    transition: width 0.3s ease;
-    box-shadow: 0 0 5px rgba(0, 255, 0, 0.8);
+@keyframes flicker {
+    0% { opacity: 1; }
+    50% { opacity: 0.98; }
+    100% { opacity: 1; }
 }

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hacker Terminal</title>
+    <title>Matrix Hacker Experience</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
@@ -12,8 +12,8 @@
         <!-- Terminal Header -->
         <div class="terminal-header">
             <div class="terminal-title">
-                <span class="title-icon">🔒</span>
-                <span class="title-text">HACKER TERMINAL v1.0</span>
+                <span class="title-icon">💻</span>
+                <span class="title-text">MATRIX HACKER EXPERIENCE</span>
                 <span class="title-status">● ONLINE</span>
             </div>
             <div class="terminal-controls">
@@ -29,13 +29,18 @@
             <div class="terminal-welcome">
                 <pre>
 ╔══════════════════════════════════════════════════════════════╗
-║                    WELCOME TO HACKER TERMINAL                 ║
+║                 MATRIX HACKER EXPERIENCE v1.0                  ║
 ╚══════════════════════════════════════════════════════════════╝
 
-System initialized... Security protocols engaged.
-Type 'help' to view available commands.
+Initializing neural interface...
+Connection established to Matrix network.
+Security protocols: ACTIVE
+Anonymous mode: ENABLED
 
-Remember: With great power comes great responsibility.
+Type 'start' to begin hacking session.
+Remember: The Matrix has you...
+
+Welcome, Hacker.
                 </pre>
             </div>
 
@@ -46,7 +51,7 @@ Remember: With great power comes great responsibility.
 
             <!-- Input Line -->
             <div class="terminal-input-line">
-                <span class="prompt">cyber_ninja@hacker-terminal:~$</span>
+                <span class="prompt">hacker@matrix:~$</span>
                 <input 
                     type="text" 
                     id="terminalInput" 
@@ -62,12 +67,17 @@ Remember: With great power comes great responsibility.
         <!-- Terminal Footer -->
         <div class="terminal-footer">
             <div class="status-bar">
-                <span class="status-item">[SECURE]</span>
-                <span class="status-item">[ENCRYPTED]</span>
+                <span class="status-item">[MATRIX]</span>
                 <span class="status-item">[ANONYMOUS]</span>
+                <span class="status-item">[ENCRYPTED]</span>
                 <span class="status-item time" id="currentTime">00:00:00</span>
             </div>
         </div>
+    </div>
+
+    <!-- Matrix Rain Effect Container -->
+    <div class="matrix-rain" id="matrixRain" style="display: none;">
+        <!-- Matrix rain will be generated here -->
     </div>
 
     <!-- Loading Overlay for animations -->
