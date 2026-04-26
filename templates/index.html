@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hacker Terminal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!-- Main Terminal Container -->
+    <div class="terminal-container">
+        <!-- Terminal Header -->
+        <div class="terminal-header">
+            <div class="terminal-title">
+                <span class="title-icon">🔒</span>
+                <span class="title-text">HACKER TERMINAL v1.0</span>
+                <span class="title-status">● ONLINE</span>
+            </div>
+            <div class="terminal-controls">
+                <span class="control minimize">─</span>
+                <span class="control maximize">□</span>
+                <span class="control close">✕</span>
+            </div>
+        </div>
+
+        <!-- Terminal Screen -->
+        <div class="terminal-screen" id="terminalScreen">
+            <!-- Welcome Message -->
+            <div class="terminal-welcome">
+                <pre>
+╔══════════════════════════════════════════════════════════════╗
+║                    WELCOME TO HACKER TERMINAL                 ║
+╚══════════════════════════════════════════════════════════════╝
+
+System initialized... Security protocols engaged.
+Type 'help' to view available commands.
+
+Remember: With great power comes great responsibility.
+                </pre>
+            </div>
+
+            <!-- Terminal Output Area -->
+            <div class="terminal-output" id="terminalOutput">
+                <!-- Command outputs will be appended here -->
+            </div>
+
+            <!-- Input Line -->
+            <div class="terminal-input-line">
+                <span class="prompt">cyber_ninja@hacker-terminal:~$</span>
+                <input 
+                    type="text" 
+                    id="terminalInput" 
+                    class="terminal-input" 
+                    autocomplete="off" 
+                    spellcheck="false"
+                    autofocus
+                />
+                <span class="cursor" id="cursor">_</span>
+            </div>
+        </div>
+
+        <!-- Terminal Footer -->
+        <div class="terminal-footer">
+            <div class="status-bar">
+                <span class="status-item">[SECURE]</span>
+                <span class="status-item">[ENCRYPTED]</span>
+                <span class="status-item">[ANONYMOUS]</span>
+                <span class="status-item time" id="currentTime">00:00:00</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay for animations -->
+    <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+        <div class="loading-content">
+            <div class="loading-text">Processing...</div>
+            <div class="loading-bar">
+                <div class="loading-progress" id="loadingProgress"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
